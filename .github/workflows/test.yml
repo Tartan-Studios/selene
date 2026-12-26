@@ -8,7 +8,7 @@ on:
     - main
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
     - uses: actions/checkout@v3
     - name: Run tests (selene, all features)
@@ -25,7 +25,7 @@ jobs:
       working-directory: selene-lib
   # Remove this when non_exhaustive_omitted_patterns_lint is made stable in the next Rust version
   test_exhaustive_checks:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
     - uses: actions/checkout@v3
     - name: Install nightly for exhaustive check tests
@@ -34,7 +34,7 @@ jobs:
       run: cargo check --features force_exhaustive_checks
       working-directory: selene-lib
   lint:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
     - uses: actions/checkout@v3
     - name: Clippy
