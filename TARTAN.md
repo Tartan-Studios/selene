@@ -13,6 +13,11 @@ upstream tag, builds selene with Rust 1.99.0 and the tag's own `Cargo.lock`, and
 `.sha256` beside each. Rokit picks a zip by the OS and architecture words in
 its name.
 
+Blacksmith builds Linux and Windows releases on 2-vCPU runners. Both macOS
+targets use a 6-vCPU Apple Silicon runner. The Intel build uses Rust's
+`x86_64-apple-darwin` target. Before packaging either Mac binary the workflow
+checks its architecture and rejects links to libraries outside macOS.
+
 ## Releasing an upstream tag
 
 1. Make sure the tag exists here: fetch upstream's tags and push the one you

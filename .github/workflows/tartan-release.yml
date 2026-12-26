@@ -35,7 +35,7 @@ env:
 jobs:
   check:
     name: Check the tag
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -79,11 +79,11 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { os: linux, arch: x86_64, runner: ubuntu-24.04, target: x86_64-unknown-linux-gnu }
-          - { os: linux, arch: aarch64, runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
-          - { os: macos, arch: aarch64, runner: macos-15, target: aarch64-apple-darwin }
-          - { os: macos, arch: x86_64, runner: macos-15-intel, target: x86_64-apple-darwin }
-          - { os: windows, arch: x86_64, runner: windows-2022, target: x86_64-pc-windows-msvc }
+          - { os: linux, arch: x86_64, runner: blacksmith-2vcpu-ubuntu-2404, target: x86_64-unknown-linux-gnu }
+          - { os: linux, arch: aarch64, runner: blacksmith-2vcpu-ubuntu-2404-arm, target: aarch64-unknown-linux-gnu }
+          - { os: macos, arch: aarch64, runner: blacksmith-6vcpu-macos-15, target: aarch64-apple-darwin }
+          - { os: macos, arch: x86_64, runner: blacksmith-6vcpu-macos-15, target: x86_64-apple-darwin }
+          - { os: windows, arch: x86_64, runner: blacksmith-2vcpu-windows-2025, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     defaults:
@@ -117,6 +117,9 @@ jobs:
           mkdir -p "$staging" "$RUNNER_TEMP/dist"
           cp "target/$TARGET/release/$executable" "$staging/"
           if [[ "$OS" == macos ]]; then
+            cpu="$ARCH"
+            [[ "$cpu" == aarch64 ]] && cpu=arm64
+            lipo "$staging/$executable" -verify_arch "$cpu"
             libraries="$(otool -L "$staging/$executable")"
             echo "$libraries"
             if tail -n +2 <<< "$libraries" | grep -Ev '^[[:space:]]+(/usr/lib/|/System/)'; then
@@ -147,7 +150,7 @@ jobs:
     name: Publish
     needs: [check, build]
     if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry-run }}
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: write
