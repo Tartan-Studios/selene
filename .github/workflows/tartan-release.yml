@@ -81,9 +81,9 @@ jobs:
         include:
           - { os: linux, arch: x86_64, runner: blacksmith-2vcpu-ubuntu-2404, target: x86_64-unknown-linux-gnu }
           - { os: linux, arch: aarch64, runner: blacksmith-2vcpu-ubuntu-2404-arm, target: aarch64-unknown-linux-gnu }
-          - { os: macos, arch: aarch64, runner: macos-15, target: aarch64-apple-darwin }
-          - { os: macos, arch: x86_64, runner: macos-15-intel, target: x86_64-apple-darwin }
-          - { os: windows, arch: x86_64, runner: windows-2022, target: x86_64-pc-windows-msvc }
+          - { os: macos, arch: aarch64, runner: blacksmith-6vcpu-macos-15, target: aarch64-apple-darwin }
+          - { os: macos, arch: x86_64, runner: blacksmith-6vcpu-macos-15, target: x86_64-apple-darwin }
+          - { os: windows, arch: x86_64, runner: blacksmith-2vcpu-windows-2025, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     defaults:
@@ -117,6 +117,9 @@ jobs:
           mkdir -p "$staging" "$RUNNER_TEMP/dist"
           cp "target/$TARGET/release/$executable" "$staging/"
           if [[ "$OS" == macos ]]; then
+            cpu="$ARCH"
+            [[ "$cpu" == aarch64 ]] && cpu=arm64
+            lipo "$staging/$executable" -verify_arch "$cpu"
             libraries="$(otool -L "$staging/$executable")"
             echo "$libraries"
             if tail -n +2 <<< "$libraries" | grep -Ev '^[[:space:]]+(/usr/lib/|/System/)'; then

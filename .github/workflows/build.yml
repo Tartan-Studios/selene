@@ -8,7 +8,7 @@ on:
     - main
 jobs:
   build_windows:
-    runs-on: windows-latest
+    runs-on: blacksmith-2vcpu-windows-2025
     steps:
     - uses: actions/checkout@v4
     - name: Build (Default features)
@@ -21,7 +21,7 @@ jobs:
         name: selene-windows
         path: ./target/release/selene.exe
   build_windows_light:
-    runs-on: windows-latest
+    runs-on: blacksmith-2vcpu-windows-2025
     steps:
     - uses: actions/checkout@v4
     - name: Build (Lightweight)
@@ -34,7 +34,7 @@ jobs:
         name: selene-light-windows
         path: ./target/release/selene.exe
   build_mac:
-    runs-on: macos-latest
+    runs-on: blacksmith-6vcpu-macos-latest
     steps:
     - uses: actions/checkout@v4
     - name: Install Rust
@@ -50,7 +50,7 @@ jobs:
         name: selene-macos
         path: ./target/release/selene
   build_mac_light:
-    runs-on: macos-latest
+    runs-on: blacksmith-6vcpu-macos-latest
     steps:
     - uses: actions/checkout@v4
     - name: Install Rust
